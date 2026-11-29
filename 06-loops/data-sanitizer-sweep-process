@@ -1,0 +1,40 @@
+
+function sanitizeLog(entry, disallowedCharacters) {
+  let sentence = entry;
+
+  for (const char of disallowedCharacters) {
+    if (sentence.includes(char)) {
+      sentence = sentence.replaceAll(char, "#");
+    }
+  }
+
+  return sentence;
+}
+
+function cleanLogs(logs, disallowedCharacters) {
+  let y = 0;
+  let z = 0;
+
+  outerLoop:
+  for (const log of logs) {
+
+    if (log[0] === "/") {
+      z++;
+      continue;
+
+    } else if (log.includes("$")) {
+      return `Sanitizing stopped. Failure Reason: Fatal character occurred.`;
+    }
+    sanitizeLog(log, disallowedCharacters);
+    y++;
+  }
+return `Total Entry Count: ${logs.length}. Sanitized Entry Count: ${y}. Informational Entry Count: ${z}. Finished sanitizing logs.`;
+}
+
+let logs_1 = [
+  "INFO: Server started on port 3000",
+  "DEBUG: user=admin token=abc123 connected",
+  "WARN: High memory usage detected at 87%"
+];
+
+cleanLogs(logs_1, ["a", "A", "c", "T"]);
