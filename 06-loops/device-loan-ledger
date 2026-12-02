@@ -1,0 +1,121 @@
+
+const equipmentLedger = {
+  "1": {
+    type: "PC",
+    status: "CheckedOut",
+    borrower: { name: "John Smith", email: "john@acme.org" },
+    dueDate: "11/30/2025"
+  },
+  "2": {
+    type: "Laptop",
+    status: "CheckedIn",
+    borrower: { name: "", email: "" },
+    dueDate: ""
+  },
+  "3": {
+    type: "Laptop",
+    status: "CheckedOut",
+    borrower: { name: "Jane Doe", email: "jane@acme.org" },
+    dueDate: "10/31/2025"
+  },
+  "4": {
+    type: "iPad",
+    status: "CheckedIn",
+    borrower: { name: "", email: "" },
+    dueDate: ""
+  }
+};
+
+// Convert ledger object into JSON string
+function serializeLedger(ledger) {
+  return JSON.stringify(ledger);
+}
+
+// Convert JSON string back into an object
+function loadLedger(json) {
+  return JSON.parse(json);
+}
+
+// Checkout a device
+function checkoutDevice(ledger, assetTag, borrower) {
+  const serializedLedger = serializeLedger(ledger);
+  const loadLedgerCopy = loadLedger(serializedLedger);
+
+  if (!loadLedgerCopy[assetTag]) {
+    return {
+      ledger: ledger,
+      message: `The ${assetTag} was not found.`
+    };
+  }
+
+  if (loadLedgerCopy[assetTag].status === "CheckedOut") {
+    return {
+      ledger: ledger,
+      message: `The ${assetTag} is already checked out.`
+    };
+  }
+
+  const device = loadLedgerCopy[assetTag];
+
+  device.borrower.name = borrower.name;
+  device.borrower.email = borrower.email;
+  device.status = "CheckedOut";
+
+  return {
+    ledger: loadLedgerCopy,
+    message: `${assetTag} has been checked out to ${borrower.name}.`
+  };
+}
+
+// Check in a device
+function checkinDevice(ledger, assetTag) {
+  const serializedLedger = serializeLedger(ledger);
+  const loadLedgerCopy = loadLedger(serializedLedger);
+
+  if (!loadLedgerCopy[assetTag]) {
+    return {
+      ledger: ledger,
+      message: `The ${assetTag} was not found.`
+    };
+  }
+
+  const device = loadLedgerCopy[assetTag];
+
+  device.borrower.name = "";
+  device.borrower.email = "";
+  device.dueDate = "";
+  device.status = "CheckedIn";
+
+  return {
+    ledger: loadLedgerCopy,
+    message: `The ${assetTag} has been checked in.`
+  };
+}
+
+// Convert date into a sortable number
+function convertDate(date) {
+  const [month, day, year] = date.split("/");
+
+  return Number(year) * 10000 +
+         Number(month) * 100 +
+         Number(day);
+}
+
+// List overdue devices
+function listOverdueDevices(ledger, today) {
+  const devices = Object.values(ledger);
+
+  const overdueDevices = devices.filter(device => {
+    return (
+      device.status === "CheckedOut" &&
+      device.dueDate !== "" &&
+      convertDate(device.dueDate) < convertDate(today)
+    );
+  });
+
+  overdueDevices.sort((a, b) => {
+    return convertDate(a.dueDate) - convertDate(b.dueDate);
+  });
+
+  return overdueDevices;
+}
